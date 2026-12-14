@@ -206,12 +206,20 @@ This goes beyond the theme: it fails on any slide that hardcodes a non-Aptos
 font or an off-palette colour, which is the common way a deck drifts off brand
 after content is pasted in.
 
+## Figma
+
+`npm run build` also generates the Figma variables (Primitives, Theme with all
+five modes, Dimensions) and the text styles into `dist/figma/`, together with a
+development plugin that applies them to a Figma file. See
+[figma.md](figma.md) for the rules and how to run the sync.
+
 ## Documentation
 
 | File | Purpose |
 |------|---------|
 | [design.md](design.md) | Visual rules, typography, icons, UI recipes |
 | [powerpoint.md](powerpoint.md) | PowerPoint rules, theme mapping, layout reference |
+| [figma.md](figma.md) | Figma rules: variables, modes, text styles, 4-point grid, components |
 | [CLAUDE.md](CLAUDE.md) | AI agent instructions |
 | [tokens.json](tokens.json) | Single source of truth for all tokens |
 | [index.html](index.html) | Visual token viewer (open in browser) |

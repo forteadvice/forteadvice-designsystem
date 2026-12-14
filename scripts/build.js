@@ -9,11 +9,14 @@
  *   3. dist/tailwind/preset.js — Tailwind preset
  *   4. dist/ts/tokens.js       — runtime ESM token module
  *   5. dist/ts/tokens.d.ts     — type declarations for the module above
+ *   6. dist/figma/             — Figma variables, text styles and the sync
+ *                                plugin that applies them (see figma.md)
  */
 
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { figmaData, figmaSyncSource, pluginManifest, PLUGIN_ENDING, MCP_ENDING } from "./figma.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
@@ -525,6 +528,18 @@ function buildTypeScriptDeclarations() {
 }
 
 // ---------------------------------------------------------------------------
+// 6. Figma
+// ---------------------------------------------------------------------------
+
+function buildFigma() {
+  const data = figmaData(tokens);
+  write("dist/figma/variables.json", JSON.stringify(data, null, 2) + "\n");
+  write("dist/figma/plugin/manifest.json", JSON.stringify(pluginManifest(data.version), null, 2) + "\n");
+  write("dist/figma/plugin/code.js", figmaSyncSource(data, PLUGIN_ENDING));
+  write("dist/figma/sync-mcp.js", figmaSyncSource(data, MCP_ENDING, { compact: true }));
+}
+
+// ---------------------------------------------------------------------------
 // Run
 // ---------------------------------------------------------------------------
 
@@ -535,4 +550,5 @@ buildTailwindPreset();
 buildTailwindV4Theme();
 buildJS();
 buildTypeScriptDeclarations();
+buildFigma();
 console.log("\nDone!");
