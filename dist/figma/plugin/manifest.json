@@ -1,0 +1,16 @@
+{
+  "name": "Forte Advice Tokens",
+  "id": "forte-advice-tokens-sync",
+  "api": "1.0.0",
+  "main": "code.js",
+  "editorType": [
+    "figma"
+  ],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": [
+      "none"
+    ],
+    "reasoning": "Offline sync of tokens.json v0.8.0"
+  }
+}

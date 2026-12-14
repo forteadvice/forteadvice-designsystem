@@ -24,6 +24,9 @@ jobs:
       - name: Build tokens
         run: node scripts/build.js
 
+      - name: Test Figma sync against a mock Figma API
+        run: node scripts/test-figma-sync.js
+
       # main gets dist/ regenerated and auto-committed by build-tokens.yml, but
       # that happens after the fact — GitHub Pages can serve stale CSS in the
       # meantime. Requiring dist/ to be in sync on the PR keeps main correct at

@@ -5,9 +5,10 @@ You are working on a project that uses the Forte Advice design system. Follow th
 **Most work here is building PowerPoint decks.** If that is the task, start at
 [PowerPoint](#powerpoint) below and read [powerpoint.md](powerpoint.md) — it has
 the 65 layout names, the example-slide index and every layout's placeholders.
-Skip to [Web and app products](#web-and-app-products) only for digital UI.
+Skip to [Web and app products](#web-and-app-products) only for digital UI, and
+to [Figma](#figma) when designing in Figma.
 
-In both cases: **all design decisions live in `tokens.json`. Never invent colors, fonts, or spacing.**
+In every case: **all design decisions live in `tokens.json`. Never invent colors, fonts, or spacing.**
 
 ## PowerPoint
 
@@ -46,6 +47,19 @@ npm run validate:pptx -- deck.pptx
 - **Slide position == `slideN.xml`** in both templates, so the example-slide index in powerpoint.md can be used directly as filenames. `validate-pptx.py` asserts this, because a round-trip through PowerPoint can renumber the parts.
 - `clean.py` needs `defusedxml`. It matters: it takes a 4-slide deck from 2.8 MB down to ~228 KB by removing the 78 example slides' media.
 - Example photos in the templates are stripped to 1×1 placeholders — replace them with real visuals. The `forte`/`advice` wordmarks and "5th element" graphics are intact in the masters and render automatically.
+
+## Figma
+
+Read [figma.md](figma.md) before creating or editing anything in Figma, or
+reading a Figma design into code. In short:
+
+1. **Bind everything to variables** — semantic `Theme` variables (`surface/primary`, `text/primary`, `stroke/subtle`, `focus` …), never hex or unbound numbers. Their names map 1:1 to the CSS variables.
+2. **Five modes** on the `Theme` collection, named as `colors.modes[*].label` in `tokens.json`. Set the mode on the frame; never recolour by hand.
+3. **Geist / Geist Mono** via the text styles. Never Inter, never Aptos.
+4. **4-point grid:** every size, gap, padding and line height is a multiple of 4.
+5. **Search the library first** (`search_design_system`) and reuse its components; component properties are named like React props, never `Property 1`.
+6. **Never create variables or text styles by hand.** `npm run build` generates them into `dist/figma/`; apply them with `dist/figma/sync-mcp.js` via `use_figma` (additive, never deletes). Test with `npm run test:figma`.
+7. The existing Figma library does not yet carry Forte values — see "Status of the existing Figma library" in figma.md.
 
 ## Web and app products
 
@@ -102,10 +116,13 @@ Forte Advice buttons are **pill-shaped** (`rounded-full`). Three variants:
 tokens.json          — Source of truth (edit this to change tokens)
 powerpoint.md        — PowerPoint rules, layout reference, placeholder appendix
 design.md            — Visual rules and UI recipes (web)
+figma.md             — Figma rules: variables, modes, text styles, 4-pt grid, components
 assets/powerpoint/   — Official .pptx templates
 assets/logo/         — SVG logo files
 
 scripts/build.js             — Generates dist/ from tokens.json
+scripts/figma.js             — Figma part of the build: variables, text styles, sync code
+scripts/test-figma-sync.js   — Runs the Figma sync against a mock Figma API
 scripts/validate.js          — Validates tokens + WCAG contrast
 scripts/validate-pptx.py     — Validates templates or any deck against tokens.json
 scripts/gen-pptx-layouts.py  — Regenerates powerpoint.md's generated sections
@@ -117,6 +134,7 @@ dist/css/theme.css      — Generated Tailwind v4 @theme
 dist/tailwind/preset.js — Generated Tailwind v3 preset
 dist/ts/tokens.js       — Generated runtime ESM module
 dist/ts/tokens.d.ts     — Generated TypeScript declarations
+dist/figma/             — Generated Figma variables + sync plugin (scripts/figma.js)
 ```
 
 ## When Modifying the Design System

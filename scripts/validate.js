@@ -330,6 +330,25 @@ function validateNonColorTokens() {
       for (const [prop, value] of Object.entries(props))
         checkDimension(`components.${component}.${prop}`, value);
 
+  // spacing lists the sanctioned steps of Tailwind's scale; Figma turns each
+  // into a space/* variable. Every step must land on the 4-point grid.
+  if (!tokens.spacing) error("spacing is required");
+  else {
+    const { unit, steps } = tokens.spacing;
+    checkDimension("spacing.unit", unit);
+    const unitPx = parseFloat(unit) * (/rem$/.test(unit) ? 16 : 1);
+    if (!Array.isArray(steps) || steps.length === 0) error("spacing.steps must be a non-empty array");
+    else {
+      steps.forEach((step, i) => {
+        if (!Number.isFinite(step) || step < 0) error(`spacing.steps[${i}]: ${step} is not a non-negative number`);
+        else if ((step * unitPx) % 4 !== 0)
+          error(`spacing.steps[${i}]: ${step} × ${unit} = ${step * unitPx}px is off the 4-point grid`);
+        if (i > 0 && step <= steps[i - 1]) error(`spacing.steps must be strictly ascending (at index ${i})`);
+      });
+      ok(`spacing: ${steps.length} steps on the 4-point grid`);
+    }
+  }
+
   if (dimensionErrors === 0) ok(`${dimensionCount} dimension values checked`);
 
   // The button radius and the pill radius describe the same decision, stated in
