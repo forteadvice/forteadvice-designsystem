@@ -1,10 +1,10 @@
 // Forte Advice Design Tokens → Figma (auto-generated)
 // DO NOT EDIT — regenerate with: npm run build
 // Creates or updates the Primitives, Theme and Dimensions variable collections
-// and the text styles from tokens.json v0.7.1. Additive: nothing is deleted.
+// and the text styles from tokens.json v0.8.0. Additive: nothing is deleted.
 
 const DATA = {
-  "version": "0.7.1",
+  "version": "0.8.0",
   "collections": [
     {
       "name": "Primitives",
@@ -1489,7 +1489,7 @@ const DATA = {
           "codeSyntax": {
             "WEB": "0px"
           },
-          "description": "4-point grid step 0 = 0px. Tailwind: p-0, gap-0, m-0.",
+          "description": "Spacing step 0 = 0px. Tailwind: p-0, gap-0, m-0.",
           "values": {
             "Value": 0
           }
@@ -1504,7 +1504,7 @@ const DATA = {
           "codeSyntax": {
             "WEB": "4px"
           },
-          "description": "4-point grid step 1 = 4px. Tailwind: p-1, gap-1, m-1.",
+          "description": "Spacing step 1 = 4px. Tailwind: p-1, gap-1, m-1.",
           "values": {
             "Value": 4
           }
@@ -1519,7 +1519,7 @@ const DATA = {
           "codeSyntax": {
             "WEB": "8px"
           },
-          "description": "4-point grid step 2 = 8px. Tailwind: p-2, gap-2, m-2.",
+          "description": "Spacing step 2 = 8px. Tailwind: p-2, gap-2, m-2.",
           "values": {
             "Value": 8
           }
@@ -1534,7 +1534,7 @@ const DATA = {
           "codeSyntax": {
             "WEB": "12px"
           },
-          "description": "4-point grid step 3 = 12px. Tailwind: p-3, gap-3, m-3.",
+          "description": "Spacing step 3 = 12px. Tailwind: p-3, gap-3, m-3.",
           "values": {
             "Value": 12
           }
@@ -1549,7 +1549,7 @@ const DATA = {
           "codeSyntax": {
             "WEB": "16px"
           },
-          "description": "4-point grid step 4 = 16px. Tailwind: p-4, gap-4, m-4.",
+          "description": "Spacing step 4 = 16px. Tailwind: p-4, gap-4, m-4.",
           "values": {
             "Value": 16
           }
@@ -1564,7 +1564,7 @@ const DATA = {
           "codeSyntax": {
             "WEB": "20px"
           },
-          "description": "4-point grid step 5 = 20px. Tailwind: p-5, gap-5, m-5.",
+          "description": "Spacing step 5 = 20px. Tailwind: p-5, gap-5, m-5.",
           "values": {
             "Value": 20
           }
@@ -1579,7 +1579,7 @@ const DATA = {
           "codeSyntax": {
             "WEB": "24px"
           },
-          "description": "4-point grid step 6 = 24px. Tailwind: p-6, gap-6, m-6.",
+          "description": "Spacing step 6 = 24px. Tailwind: p-6, gap-6, m-6.",
           "values": {
             "Value": 24
           }
@@ -1594,7 +1594,7 @@ const DATA = {
           "codeSyntax": {
             "WEB": "28px"
           },
-          "description": "4-point grid step 7 = 28px. Tailwind: p-7, gap-7, m-7.",
+          "description": "Spacing step 7 = 28px. Tailwind: p-7, gap-7, m-7.",
           "values": {
             "Value": 28
           }
@@ -1609,7 +1609,7 @@ const DATA = {
           "codeSyntax": {
             "WEB": "32px"
           },
-          "description": "4-point grid step 8 = 32px. Tailwind: p-8, gap-8, m-8.",
+          "description": "Spacing step 8 = 32px. Tailwind: p-8, gap-8, m-8.",
           "values": {
             "Value": 32
           }
@@ -1624,7 +1624,7 @@ const DATA = {
           "codeSyntax": {
             "WEB": "36px"
           },
-          "description": "4-point grid step 9 = 36px. Tailwind: p-9, gap-9, m-9.",
+          "description": "Spacing step 9 = 36px. Tailwind: p-9, gap-9, m-9.",
           "values": {
             "Value": 36
           }
@@ -1639,7 +1639,7 @@ const DATA = {
           "codeSyntax": {
             "WEB": "40px"
           },
-          "description": "4-point grid step 10 = 40px. Tailwind: p-10, gap-10, m-10.",
+          "description": "Spacing step 10 = 40px. Tailwind: p-10, gap-10, m-10.",
           "values": {
             "Value": 40
           }
@@ -1654,7 +1654,7 @@ const DATA = {
           "codeSyntax": {
             "WEB": "44px"
           },
-          "description": "4-point grid step 11 = 44px. Tailwind: p-11, gap-11, m-11.",
+          "description": "Spacing step 11 = 44px. Tailwind: p-11, gap-11, m-11.",
           "values": {
             "Value": 44
           }
@@ -1669,7 +1669,7 @@ const DATA = {
           "codeSyntax": {
             "WEB": "48px"
           },
-          "description": "4-point grid step 12 = 48px. Tailwind: p-12, gap-12, m-12.",
+          "description": "Spacing step 12 = 48px. Tailwind: p-12, gap-12, m-12.",
           "values": {
             "Value": 48
           }
@@ -1684,7 +1684,7 @@ const DATA = {
           "codeSyntax": {
             "WEB": "56px"
           },
-          "description": "4-point grid step 14 = 56px. Tailwind: p-14, gap-14, m-14.",
+          "description": "Spacing step 14 = 56px. Tailwind: p-14, gap-14, m-14.",
           "values": {
             "Value": 56
           }
@@ -1699,7 +1699,7 @@ const DATA = {
           "codeSyntax": {
             "WEB": "64px"
           },
-          "description": "4-point grid step 16 = 64px. Tailwind: p-16, gap-16, m-16.",
+          "description": "Spacing step 16 = 64px. Tailwind: p-16, gap-16, m-16.",
           "values": {
             "Value": 64
           }
@@ -1714,7 +1714,7 @@ const DATA = {
           "codeSyntax": {
             "WEB": "80px"
           },
-          "description": "4-point grid step 20 = 80px. Tailwind: p-20, gap-20, m-20.",
+          "description": "Spacing step 20 = 80px. Tailwind: p-20, gap-20, m-20.",
           "values": {
             "Value": 80
           }
@@ -1729,9 +1729,204 @@ const DATA = {
           "codeSyntax": {
             "WEB": "96px"
           },
-          "description": "4-point grid step 24 = 96px. Tailwind: p-24, gap-24, m-24.",
+          "description": "Spacing step 24 = 96px. Tailwind: p-24, gap-24, m-24.",
           "values": {
             "Value": 96
+          }
+        },
+        {
+          "name": "space/28",
+          "type": "FLOAT",
+          "scopes": [
+            "GAP",
+            "WIDTH_HEIGHT"
+          ],
+          "codeSyntax": {
+            "WEB": "112px"
+          },
+          "description": "Spacing step 28 = 112px. Tailwind: p-28, gap-28, m-28.",
+          "values": {
+            "Value": 112
+          }
+        },
+        {
+          "name": "space/32",
+          "type": "FLOAT",
+          "scopes": [
+            "GAP",
+            "WIDTH_HEIGHT"
+          ],
+          "codeSyntax": {
+            "WEB": "128px"
+          },
+          "description": "Spacing step 32 = 128px. Tailwind: p-32, gap-32, m-32.",
+          "values": {
+            "Value": 128
+          }
+        },
+        {
+          "name": "space/36",
+          "type": "FLOAT",
+          "scopes": [
+            "GAP",
+            "WIDTH_HEIGHT"
+          ],
+          "codeSyntax": {
+            "WEB": "144px"
+          },
+          "description": "Spacing step 36 = 144px. Tailwind: p-36, gap-36, m-36.",
+          "values": {
+            "Value": 144
+          }
+        },
+        {
+          "name": "space/40",
+          "type": "FLOAT",
+          "scopes": [
+            "GAP",
+            "WIDTH_HEIGHT"
+          ],
+          "codeSyntax": {
+            "WEB": "160px"
+          },
+          "description": "Spacing step 40 = 160px. Tailwind: p-40, gap-40, m-40.",
+          "values": {
+            "Value": 160
+          }
+        },
+        {
+          "name": "space/44",
+          "type": "FLOAT",
+          "scopes": [
+            "GAP",
+            "WIDTH_HEIGHT"
+          ],
+          "codeSyntax": {
+            "WEB": "176px"
+          },
+          "description": "Spacing step 44 = 176px. Tailwind: p-44, gap-44, m-44.",
+          "values": {
+            "Value": 176
+          }
+        },
+        {
+          "name": "space/48",
+          "type": "FLOAT",
+          "scopes": [
+            "GAP",
+            "WIDTH_HEIGHT"
+          ],
+          "codeSyntax": {
+            "WEB": "192px"
+          },
+          "description": "Spacing step 48 = 192px. Tailwind: p-48, gap-48, m-48.",
+          "values": {
+            "Value": 192
+          }
+        },
+        {
+          "name": "space/52",
+          "type": "FLOAT",
+          "scopes": [
+            "GAP",
+            "WIDTH_HEIGHT"
+          ],
+          "codeSyntax": {
+            "WEB": "208px"
+          },
+          "description": "Spacing step 52 = 208px. Tailwind: p-52, gap-52, m-52.",
+          "values": {
+            "Value": 208
+          }
+        },
+        {
+          "name": "space/56",
+          "type": "FLOAT",
+          "scopes": [
+            "GAP",
+            "WIDTH_HEIGHT"
+          ],
+          "codeSyntax": {
+            "WEB": "224px"
+          },
+          "description": "Spacing step 56 = 224px. Tailwind: p-56, gap-56, m-56.",
+          "values": {
+            "Value": 224
+          }
+        },
+        {
+          "name": "space/60",
+          "type": "FLOAT",
+          "scopes": [
+            "GAP",
+            "WIDTH_HEIGHT"
+          ],
+          "codeSyntax": {
+            "WEB": "240px"
+          },
+          "description": "Spacing step 60 = 240px. Tailwind: p-60, gap-60, m-60.",
+          "values": {
+            "Value": 240
+          }
+        },
+        {
+          "name": "space/64",
+          "type": "FLOAT",
+          "scopes": [
+            "GAP",
+            "WIDTH_HEIGHT"
+          ],
+          "codeSyntax": {
+            "WEB": "256px"
+          },
+          "description": "Spacing step 64 = 256px. Tailwind: p-64, gap-64, m-64.",
+          "values": {
+            "Value": 256
+          }
+        },
+        {
+          "name": "space/72",
+          "type": "FLOAT",
+          "scopes": [
+            "GAP",
+            "WIDTH_HEIGHT"
+          ],
+          "codeSyntax": {
+            "WEB": "288px"
+          },
+          "description": "Spacing step 72 = 288px. Tailwind: p-72, gap-72, m-72.",
+          "values": {
+            "Value": 288
+          }
+        },
+        {
+          "name": "space/80",
+          "type": "FLOAT",
+          "scopes": [
+            "GAP",
+            "WIDTH_HEIGHT"
+          ],
+          "codeSyntax": {
+            "WEB": "320px"
+          },
+          "description": "Spacing step 80 = 320px. Tailwind: p-80, gap-80, m-80.",
+          "values": {
+            "Value": 320
+          }
+        },
+        {
+          "name": "space/96",
+          "type": "FLOAT",
+          "scopes": [
+            "GAP",
+            "WIDTH_HEIGHT"
+          ],
+          "codeSyntax": {
+            "WEB": "384px"
+          },
+          "description": "Spacing step 96 = 384px. Tailwind: p-96, gap-96, m-96.",
+          "values": {
+            "Value": 384
           }
         }
       ]

@@ -22,6 +22,7 @@ const source = readFileSync(join(ROOT, "dist/figma/sync-mcp.js"), "utf-8");
 const data = JSON.parse(readFileSync(join(ROOT, "dist/figma/variables.json"), "utf-8"));
 const css = readFileSync(join(ROOT, "dist/css/tokens.css"), "utf-8");
 const cssVars = new Set(css.match(/--[a-z0-9-]+(?=:)/g));
+const tokens = JSON.parse(readFileSync(join(ROOT, "tokens.json"), "utf-8"));
 
 let failures = 0;
 const check = (ok, msg) => {
@@ -171,6 +172,18 @@ for (const v of mock.variables) {
 }
 
 check(mock.textStyles.length === data.textStyles.length, `expected ${data.textStyles.length} text styles`);
+
+// space/* must be exactly the steps in tokens.json, nothing hardcoded beside it.
+const unitPx = parseFloat(tokens.spacing.unit);
+const spaceVars = mock.variables.filter((v) => v.name.startsWith("space/"));
+check(
+  JSON.stringify(spaceVars.map((v) => v.name)) === JSON.stringify(tokens.spacing.steps.map((n) => `space/${n}`)),
+  "space/* variables do not match spacing.steps in tokens.json"
+);
+for (const v of spaceVars) {
+  const step = Number(v.name.split("/")[1]);
+  check(Object.values(v.valuesByMode)[0] === step * unitPx, `${v.name} is not ${step} × ${tokens.spacing.unit}`);
+}
 
 // Idempotency, plus something the sync must not touch.
 mock.figma.variables.createVariable("legacy/blue", theme, "COLOR");

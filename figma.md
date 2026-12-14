@@ -86,9 +86,19 @@ only the translucent `surface/opaque` holds raw values.
 | `button/height`, `button/padding-x`, `button/icon-size`, `button/icon-circle-size` | `--button-*` | 44, 24, 14, 44 |
 | `card/padding`, `input/padding-x`, `input/padding-y` | `--card-padding`, `--input-*` | 24, 16, 10 |
 | `focus-ring/width`, `focus-ring/offset` | `--focus-ring-*` | 2, 2 |
-| `space/0` … `space/24` (0–12, 14, 16, 20, 24) | Tailwind spacing (`p-4` = `space/4`) | 4 × n px |
+| `space/0` … `space/96` (the steps in `spacing.steps`) | Tailwind spacing (`p-4` = `space/4`) | n × 4 px, 0–384 |
 
 Rem values in `tokens.json` are converted at 16 px = 1 rem.
+
+`radius.shadcnBase` is deliberately not a Figma variable: it is shadcn/ui's own
+`--radius`, which sizes shadcn's components, not Forte's.
+
+**The `space/*` scale** comes from `spacing` in `tokens.json`: every whole step
+of Tailwind's scale from 0 to 96 (0–384 px), so `p-32` in code is `space/32` in
+Figma. Tailwind's half-steps (`0.5`, `1.5`, `2.5`, `3.5` = 2, 6, 10, 14 px) are
+left out on purpose, because they are off the 4-point grid. If a layout seems to
+need one, raise it with the design-system owners rather than typing a raw number;
+adding a step is a change to `tokens.json`, not to the Figma file.
 
 **Scope every variable** to the properties in the table, so the picker only
 offers what makes sense: a stroke colour must not appear in the text-fill
@@ -160,13 +170,19 @@ default scale, whose step is 4 px (`0.25rem`). In Figma that is the
   hand-placed layers.
 - Set *Preferences → Nudge amount* to 4 / 8 (small / big).
 - Allowed exceptions: 1 px strokes, the 2 px focus ring and offset, 14 px
-  button icons and the −12 px icon-circle overlap (all tokens), and optical
-  centring of text inside a fixed-height control.
+  button icons, the 10 px input vertical padding and the −12 px icon-circle
+  overlap (all tokens), and optical centring of text inside a fixed-height
+  control.
 
 ### Breakpoints and layout grids
 
-From the existing Figma library — all values on the 4-point grid. Use them as
-layout-grid styles on top-level frames.
+> **Not canonical yet.** These values are copied from the existing Figma
+> library and are not in `tokens.json`, so nothing checks them against the code.
+> Use them for frames and layout grids, but do not build on them in code until
+> they have been added to `tokens.json` and generated from there.
+
+All values are on the 4-point grid. Use them as layout-grid styles on top-level
+frames.
 
 | Breakpoint | Frame width | Columns | Margin | Gutter |
 |---|---|---|---|---|
@@ -175,8 +191,7 @@ layout-grid styles on top-level frames.
 | Desktop (default) | 1280 | 12 | 64 | 32 |
 | Desktop XL | 1920 | 12 | 64 | 32 |
 
-Design at least Desktop and Mobile. These breakpoints are not yet in
-`tokens.json`; add them there before relying on them in code.
+Design at least Desktop and Mobile.
 
 ## Components
 

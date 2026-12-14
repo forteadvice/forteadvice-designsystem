@@ -11,6 +11,6 @@
     "allowedDomains": [
       "none"
     ],
-    "reasoning": "Offline sync of tokens.json v0.7.1"
+    "reasoning": "Offline sync of tokens.json v0.8.0"
   }
 }

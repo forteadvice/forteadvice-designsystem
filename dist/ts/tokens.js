@@ -3,8 +3,8 @@
 
 export const meta = {
   "name": "Forte Advice Design System",
-  "version": "0.7.1",
-  "updated": "2026-11-16"
+  "version": "0.8.0",
+  "updated": "2026-12-14"
 };
 
 export const typography = {

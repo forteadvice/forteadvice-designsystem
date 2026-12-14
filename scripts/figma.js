@@ -78,8 +78,6 @@ const TEXT_STYLE_NAMES = {
 // Figma style names for Geist / Geist Mono as Google Fonts ships them.
 const FONT_STYLE = { 400: "Regular", 500: "Medium", 600: "SemiBold", 700: "Bold" };
 
-const SPACE_STEPS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16, 20, 24];
-
 export function figmaData(tokens) {
   const { primitives, tones, state, modes } = tokens.colors;
 
@@ -160,7 +158,9 @@ export function figmaData(tokens) {
     });
 
   for (const [key, value] of Object.entries(tokens.radius)) {
-    if (key === "shadcnBase") continue; // sizes shadcn's components, not Forte's
+    // shadcnBase is shadcn/ui's own --radius: it sizes shadcn's components, not
+    // Forte's, so it has no place in a Forte design (see notes.radius in tokens.json).
+    if (key === "shadcnBase") continue;
     addDim(`radius/${kebab(key)}`, `var(--radius-${kebab(key)})`, value, ["CORNER_RADIUS"]);
   }
 
@@ -180,13 +180,17 @@ export function figmaData(tokens) {
     }
   }
 
-  for (const step of SPACE_STEPS) {
+  // The sanctioned steps of Tailwind's spacing scale (see notes.spacing):
+  // space/n = n × unit, so Tailwind's p-n and Figma's space/n are the same size.
+  const unit = px(tokens.spacing.unit);
+  for (const step of tokens.spacing.steps) {
+    const value = step * unit;
     addDim(
       `space/${step}`,
-      `${step * 4}px`,
-      step * 4,
+      `${value}px`,
+      value,
       ["GAP", "WIDTH_HEIGHT"],
-      `4-point grid step ${step} = ${step * 4}px. Tailwind: p-${step}, gap-${step}, m-${step}.`
+      `Spacing step ${step} = ${value}px. Tailwind: p-${step}, gap-${step}, m-${step}.`
     );
   }
 
