@@ -52,12 +52,19 @@ SKIP_SUBTREES = {f"{MC}AlternateContent", f"{A}extLst"}
 SLIDE_RE = re.compile(r"^ppt/slides/slide(\d+)\.xml$")
 
 errors = 0
+warnings = 0
 
 
 def error(msg):
     global errors
     print(f"  ✗ ERROR: {msg}")
     errors += 1
+
+
+def warn(msg):
+    global warnings
+    print(f"  ⚠ WARN:  {msg}")
+    warnings += 1
 
 
 def ok(msg):
@@ -259,6 +266,99 @@ def check_leftover_filler(z):
 
 
 # ---------------------------------------------------------------------------
+# 8. Layout distribution (decks only)
+#
+# The guide tells an agent which layouts exist and how to build with them, but
+# nothing about composing a deck. So an agent handed five bullet points reaches
+# for FOCUS x 5: Numbers every time, and the result is on-brand, technically
+# correct and unlike anything a person would build. This reports what the deck
+# actually drew on, and warns when one layout or the FOCUS family carries too
+# much of it.
+#
+# Warnings, never errors: how a deck is composed is a judgement call, and the
+# thresholds in powerpoint.composition are editorial defaults, not measurements.
+# ---------------------------------------------------------------------------
+
+
+def layout_category(name):
+    """`FOCUS x 5: Numbers` and `1_FOCUS x 3: Harbour Mist` are both FOCUS."""
+    head = name.split(":", 1)[0].strip()
+    head = re.sub(r"^\d+_", "", head)
+    head = re.sub(r"\s*x\s*\d+$", "", head)
+    return head.upper() or "(unnamed)"
+
+
+def slide_layouts(z):
+    """[(slide position, layout name)] in presentation order."""
+    rels = z.read("ppt/_rels/presentation.xml.rels").decode("utf-8")
+    target_for = dict(re.findall(r'Id="(rId\d+)"[^>]*Target="(slides/slide\d+\.xml)"', rels))
+    pres = ET.fromstring(z.read("ppt/presentation.xml"))
+    sld_id_lst = pres.find(f"{P}sldIdLst")
+    if sld_id_lst is None:
+        return []
+
+    out = []
+    for position, sld_id in enumerate(sld_id_lst, start=1):
+        part = target_for.get(sld_id.get(f"{R}id"))
+        if not part:
+            continue
+        slide_rels = z.read(f"ppt/slides/_rels/{os.path.basename(part)}.rels").decode("utf-8")
+        m = re.search(r'Target="\.\./slideLayouts/(slideLayout\d+\.xml)"', slide_rels)
+        if not m:
+            continue
+        layout = ET.fromstring(z.read(f"ppt/slideLayouts/{m.group(1)}"))
+        cSld = layout.find(f"{P}cSld")
+        out.append((position, (cSld.get("name") if cSld is not None else None) or "(unnamed)"))
+    return out
+
+
+def check_layout_distribution(z, composition):
+    used = slide_layouts(z)
+    total = len(used)
+    if not total:
+        return
+
+    by_layout = {}
+    by_category = {}
+    for _, name in used:
+        by_layout[name] = by_layout.get(name, 0) + 1
+        cat = layout_category(name)
+        by_category[cat] = by_category.get(cat, 0) + 1
+
+    spread = ", ".join(
+        f"{cat} {n}" for cat, n in sorted(by_category.items(), key=lambda kv: (-kv[1], kv[0]))
+    )
+    print(f"\n8. Layout distribution ({total} slides, {len(by_layout)} distinct layouts)")
+    print(f"   {spread}")
+
+    if total < composition["minSlidesToCheck"]:
+        ok(f"deck is under {composition['minSlidesToCheck']} slides — spread not assessed")
+        return
+
+    top_name, top_count = max(by_layout.items(), key=lambda kv: (kv[1], kv[0]))
+    top_share = top_count / total
+    limit = composition["maxShareOfOneLayout"]
+    if top_share > limit:
+        warn(
+            f"`{top_name}` is {top_count} of {total} slides ({top_share:.0%}), "
+            f"above the {limit:.0%} guide for a single layout — vary the layouts"
+        )
+
+    focus = by_category.get("FOCUS", 0)
+    focus_share = focus / total
+    focus_limit = composition["maxShareOfFocusLayouts"]
+    if focus_share > focus_limit:
+        warn(
+            f"FOCUS layouts are {focus} of {total} slides ({focus_share:.0%}), "
+            f"above the {focus_limit:.0%} guide — a focus slide is one beat among "
+            "the text- and image-led slides, not the default for any list"
+        )
+
+    if top_share <= limit and focus_share <= focus_limit:
+        ok(f"no layout carries more than {limit:.0%} of the deck")
+
+
+# ---------------------------------------------------------------------------
 # 6. Slide position == filename (templates only)
 # ---------------------------------------------------------------------------
 
@@ -317,6 +417,19 @@ def validate(path, tokens, is_template):
     allowed_colors = {v.upper().lstrip("#") for v in ppt["theme"].values()}
     allowed_colors |= {v.upper().lstrip("#") for v in tokens["colors"]["primitives"].values()}
 
+    composition = ppt.get("composition")
+    if not is_template:
+        if not composition:
+            error("tokens.powerpoint.composition is missing")
+            return
+        for key, lo, hi in [("minSlidesToCheck", 1, 1000),
+                            ("maxShareOfOneLayout", 0, 1),
+                            ("maxShareOfFocusLayouts", 0, 1)]:
+            v = composition.get(key)
+            if not isinstance(v, (int, float)) or not (lo <= v <= hi):
+                error(f"powerpoint.composition.{key} must be a number between {lo} and {hi}, got {v!r}")
+                return
+
     try:
         with zipfile.ZipFile(path) as z:
             if z.testzip() is not None:
@@ -330,6 +443,7 @@ def validate(path, tokens, is_template):
                 check_slide_order(z)
             else:
                 check_leftover_filler(z)
+                check_layout_distribution(z, composition)
     except zipfile.BadZipFile:
         error(f"{display} is not a valid .pptx (bad zip)")
 
@@ -358,7 +472,7 @@ def main():
         validate(path, tokens, is_template)
 
     print(f"\n{'─' * 50}")
-    print(f"Results: {errors} error(s)")
+    print(f"Results: {errors} error(s), {warnings} warning(s)")
     if errors:
         print("\nPowerPoint validation FAILED.")
         sys.exit(1)

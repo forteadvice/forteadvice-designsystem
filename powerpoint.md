@@ -12,6 +12,34 @@ Rules and layout reference for building Forte Advice presentations. Written for 
 6. **Highlight (#FF6A3D) is accent only** — same rule as on the web. Use it for emphasis and the dedicated `TITLE: Highlight` / `QUOTE: Highlight` layouts, never as an ad-hoc background fill.
 7. **Example photos are stripped** from the templates (1×1 placeholders) — replace them with real visuals when building a deck. Brand graphics are intact: the `forte`/`advice` wordmarks and the "5th element" graphics live as SVGs in the masters/layouts and render automatically. `scripts/strip-pptx-media.py` never strips master/layout media.
 
+## Composing a Deck
+
+Picking the right layout for one slide is not the same as composing a deck. The
+reference below is a catalogue of 65 layouts, and read on its own it invites the
+obvious match: five bullet points, so `FOCUS x 5: Numbers`. Do that for every
+list and the result is on brand, technically correct, and unlike anything a
+person here would build.
+
+- **Vary the layouts.** A deck should draw across the categories — title,
+  agenda, text, image, quote, breaker, focus — the way a hand-built one does.
+  Repeating a `TEXT:` layout for successive content slides is normal; repeating
+  the same one for most of the deck is not.
+- **A FOCUS slide is one beat, not a default.** It is the slide that holds the
+  three or five things the audience should remember. Use it once, where that
+  moment is. Having five points to show is not in itself a reason to reach for
+  `FOCUS x 5: Numbers`: `TEXT: Bullets`, `TEXT: Two columns` or
+  `TEXT: Image right` often carry a list better, and leave the focus layout free
+  to mean something.
+- **Let the content pick the layout, not the count.** Match the *kind* of
+  content — argument, evidence, example, quote, image — before matching how many
+  items it has.
+- **Break up long text runs** with `BREAKER:`, `QUOTE:` or `IMAGE:` slides.
+
+`npm run validate:pptx -- your-deck.pptx` reports the distribution and warns
+when one layout or the FOCUS family carries too much of the deck. The thresholds
+live in `powerpoint.composition` in `tokens.json` and are editorial defaults —
+warnings, never errors, because composing a deck is a judgement call.
+
 ## Building a Deck
 
 Rule 2 asks you to duplicate example slides, and **python-pptx cannot do that** —
@@ -369,6 +397,7 @@ Both modes check, against `tokens.json`:
 | 5 | No slide hardcodes a colour outside the brand palette | Rule 5 |
 | 6 | Slide position == `slideN.xml` *(templates only)* | the index above |
 | 7 | No slide still carries the template's filler text *(decks only)* | — |
+| 8 | Layout distribution, warning when one layout or FOCUS dominates *(decks only)* | Composing a Deck |
 
 Checks 4 and 5 are what make this useful on a deck rather than only on the
 templates: the theme can be perfect while a pasted-in slide carries Calibri and

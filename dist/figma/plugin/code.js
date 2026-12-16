@@ -1,10 +1,10 @@
 // Forte Advice Design Tokens → Figma (auto-generated)
 // DO NOT EDIT — regenerate with: npm run build
 // Creates or updates the Primitives, Theme and Dimensions variable collections
-// and the text styles from tokens.json v0.8.0. Additive: nothing is deleted.
+// and the text styles from tokens.json v0.9.0. Additive: nothing is deleted.
 
 const DATA = {
-  "version": "0.8.0",
+  "version": "0.9.0",
   "collections": [
     {
       "name": "Primitives",

@@ -20,7 +20,8 @@ In every case: **all design decisions live in `tokens.json`. Never invent colors
 4. **Fill the layout's placeholders**, and also replace the text the template keeps *outside* them. Placeholder indices per layout are in powerpoint.md's appendix; the off-placeholder text — group shapes, table cells, `BLANK:` layouts — is listed in its "Text Outside Placeholders" table. Filling only `slide.placeholders[idx]` ships `Name Namesen` and `Caborepe porum exerume` to the client.
 5. **Fonts: Aptos Display (headings) / Aptos (body).** Never Geist in PowerPoint. Leave runs on the theme font (`+mn-lt` / `+mj-lt`) rather than naming a font.
 6. **Colors: theme slots only.** The slot→token mapping lives in `powerpoint.theme` in `tokens.json`. Never hardcode hex outside that palette.
-7. **Validate before you hand it over:** `npm run validate:pptx -- your-deck.pptx`.
+7. **Vary the layouts.** Draw across the categories — title, agenda, text, image, quote, breaker, focus — the way a hand-built deck does. A FOCUS layout is one beat, not the default for any list: five bullet points is not in itself a reason to reach for `FOCUS x 5: Numbers`. See "Composing a Deck" in powerpoint.md.
+8. **Validate before you hand it over:** `npm run validate:pptx -- your-deck.pptx`.
 
 ### Building a deck
 
