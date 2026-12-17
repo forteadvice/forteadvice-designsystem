@@ -267,9 +267,9 @@ Pick the lightest tool that expresses the difference:
 | Difference | Use | Example |
 |---|---|---|
 | A real state or size that changes several layers | **Variant** | `state=default\|hover\|focus\|pressed\|disabled`, `size=sm\|md` |
-| A layer is shown or hidden | **Boolean** property | `icon=true\|false`, `description=true\|false` |
+| A layer is shown or hidden | **Boolean** property | `description=true\|false`, `hasIconStart=true\|false` |
 | Text the user types | **Text** property | `label`, `helperText` |
-| Which nested component appears | **Instance-swap** property, with preferred instances | the Phosphor icon in a button |
+| Which nested component appears | **Instance-swap** property, with preferred instances | `iconStart`: the Phosphor icon in a button |
 | Free content: any number or kind of child | **Slot** | card body, modal content, list items |
 
 - **Never one variant per icon**, and never variants for colour or theme: the
@@ -293,8 +293,12 @@ Pick the lightest tool that expresses the difference:
   `Card`, `Input`.
 - **Properties mirror React props.** Property names are lowercase camelCase
   and values are the prop's values: `variant=primary|secondary|text`,
-  `size`, `state=default|hover|focus|pressed|disabled`, `icon=true|false`.
+  `size`, `state=default|hover|focus|pressed|disabled`.
   Never leave the default `Property 1`, `Variant` or `Frame 12`.
+- **A part that can be both hidden and swapped needs two properties:**
+  `hasIconStart` (boolean) shows it and `iconStart` (instance swap) picks it.
+  They can't share a name: Figma renames the second one to `iconStart2`. Use
+  the `has` prefix only for this, and for parts with their own text or slot.
 - **The top-left variant is the default** and should match the prop defaults
   in code — it is the one shown in the Assets panel.
 - **Layers have names that say what they are** (`container`, `label`, `icon`,
