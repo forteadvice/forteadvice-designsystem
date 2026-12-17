@@ -34,6 +34,9 @@ are in [design.md](design.md). This file covers how those rules are expressed
 9. **Name things like the code does.** Variable, style and component property
    names map 1:1 to the CSS variables and React props (tables below), so
    Dev Mode and agents can go from design to code without guessing.
+10. **Components, not frames.** Reusable UI is a component and designs are
+    built from its instances. Never rebuild or copy-paste a control as a plain
+    frame, and never detach an instance (see [Components](#components)).
 
 ## Variables
 
@@ -195,24 +198,134 @@ Design at least Desktop and Mobile.
 
 ## Components
 
-- **Build from the library.** Before drawing anything, search the published
-  library for an existing component; detach only as a last resort and never
-  in the library itself.
+Sources: Figma's best-practice guides on [components, styles and shared
+libraries](https://www.figma.com/best-practices/components-styles-and-shared-libraries/)
+and [variants](https://www.figma.com/best-practices/creating-and-organizing-variants/),
+and the help articles on component properties, variants, auto layout and slots.
+
+### Components, not frames
+
+**Reusable UI is a component, and designs are built from its instances.** A
+button, input, card, list row, navigation bar or modal drawn as a plain frame —
+or copied from another screen and pasted — is a bug, just like a hex value: it
+does not update when the design system changes, Dev Mode cannot tell which
+code component it is, and every copy drifts on its own.
+
+- **If it appears twice, or exists as a component in code, it is a component.**
+  Make it one as soon as it repeats, not when the design is "done".
+- **Screens use instances.** Search the library first (*Assets* panel or
+  `search_design_system`). A component the library lacks is built in the
+  library, not in the project file — or, if it is truly project-specific, as a
+  local component on a `Components` page in that file.
+- **Never detach.** Change an instance through its properties, variants, slots
+  or overrides. If none of them allows the change, the component is missing a
+  property: fix the component, don't detach the instance. A detached instance
+  is a plain frame again.
+- **Frames are for layout, not for UI.** A frame is right for a screen, a
+  section of a page, an auto-layout wrapper that arranges instances, or a slot
+  inside a component. It is wrong for anything a user would recognise as a
+  control or a reusable piece of content.
+- **No groups in components.** Use auto-layout frames; groups have no padding,
+  gap or resizing behaviour.
+- **Converting an existing frame:** select it in the library file → *Create
+  component* (⌥⌘K / Ctrl+Alt+K) → give it properties → replace the pasted
+  copies in the designs with instances (*Swap instance* on the copies, or
+  re-insert from Assets).
+
+### Build small to large
+
+- **Base components first, then compose.** Build the smallest pieces (an icon
+  wrapper, a button base, a form label) and nest their instances in larger
+  components. Changing the base updates every component that uses it.
+- **Hide building blocks.** A base that designers should not insert on its own
+  starts with `_` or `.` (`_ButtonBase`), so it is not published.
+- **One component per job.** Do not stack every state as hidden layers inside
+  one component — use variants or separate components. Hidden-layer stacks are
+  slow and lose overrides.
+- **Component sets contain only components** — no text, annotations, frames or
+  groups. Put documentation next to the set, not inside it.
+
+### Auto layout and resizing
+
+- **Every component uses auto layout**, with padding and gap bound to
+  `space/*` or to the component's own dimension variables (`button/padding-x`,
+  `card/padding` …).
+- **Choose resizing on purpose:** the component itself usually *hugs* its
+  content (a button) or *fills* its container (an input, a card); text layers
+  hug or fill — never a fixed text box in a fluid layout, which won't grow with
+  its text.
+- **Give fluid components a min and/or max width** instead of a fixed width.
+- **No hand-placed positions.** Use *Ignore auto layout* with constraints only
+  for real overlays (a notification badge on an icon).
+- **Test before publishing:** stretch an instance wide and narrow and fill it
+  with a long label. If it breaks, the resizing settings are wrong.
+
+### Variants, properties and slots
+
+Pick the lightest tool that expresses the difference:
+
+| Difference | Use | Example |
+|---|---|---|
+| A real state or size that changes several layers | **Variant** | `state=default\|hover\|focus\|pressed\|disabled`, `size=sm\|md` |
+| A layer is shown or hidden | **Boolean** property | `description=true\|false`, `hasIconStart=true\|false` |
+| Text the user types | **Text** property | `label`, `helperText` |
+| Which nested component appears | **Instance-swap** property, with preferred instances | `iconStart`: the Phosphor icon in a button |
+| Free content: any number or kind of child | **Slot** | card body, modal content, list items |
+
+- **Never one variant per icon**, and never variants for colour or theme: the
+  `Theme` modes do that. An icon is an instance-swap property limited to the
+  preferred Phosphor icons.
+- **Avoid variant explosion.** Not every combination needs to exist. If the
+  set grows unmanageable, move a dimension to a boolean, a nested instance or
+  a slot.
+- **Expose nested instances** so their properties show on the parent instance
+  without deep-selecting.
+- **Name layers the same in every variant** (`label`, `icon`), so overrides
+  survive when switching variants.
+- **Slots replace "detach to add content".** Give the slot auto layout and
+  min/max sizes; limit it to preferred instances where it should only hold
+  certain components. Removing a slot from a published component resets every
+  instance's content — test such a change on a branch first.
+
+### Naming
+
+- **Components are named like the React component:** `Button`, `IconButton`,
+  `Card`, `Input`.
 - **Properties mirror React props.** Property names are lowercase camelCase
   and values are the prop's values: `variant=primary|secondary|text`,
-  `size`, `state=default|hover|focus|pressed|disabled`, `icon=true|false`.
-  Never leave the default `Property 1`.
-- **Use variants for real states and sizes; use boolean, text and
-  instance-swap properties for the rest.** An icon is an instance-swap slot
-  bound to a Phosphor component, not one variant per icon.
+  `size`, `state=default|hover|focus|pressed|disabled`.
+  Never leave the default `Property 1`, `Variant` or `Frame 12`.
+- **A part that can be both hidden and swapped needs two properties:**
+  `hasIconStart` (boolean) shows it and `iconStart` (instance swap) picks it.
+  They can't share a name: Figma renames the second one to `iconStart2`. Use
+  the `has` prefix only for this, and for parts with their own text or slot.
+- **The top-left variant is the default** and should match the prop defaults
+  in code — it is the one shown in the Assets panel.
+- **Layers have names that say what they are** (`container`, `label`, `icon`,
+  `content`), not `Frame 37` or `Rectangle 2`.
+
+### Documentation, modes and accessibility
+
 - **Every component and component set has a description**: what it is for,
-  when *not* to use it, and a link to its code or to design.md.
+  when *not* to use it, accessibility notes, and a link to its code or to
+  design.md.
 - **Every component works in all five modes**, because it only uses `Theme`
   variables. Check at least `Cream / Plum` and `Plum / Cream` before
   publishing.
 - **Accessibility:** text contrast follows the mode's tokens (validated by
   `npm run validate`); every interactive component has a `focus` state using
   the `focus` variable; touch targets are at least 44 × 44.
+
+### Checklist before publishing a component
+
+- [ ] It is a component (or set), not a frame; no detached instances inside it.
+- [ ] Auto layout throughout; padding and gap bound to variables; resizes
+      correctly when stretched and with long text.
+- [ ] Every fill, stroke, radius and text uses variables and text styles.
+- [ ] Properties named like React props; default variant = default props;
+      icons via instance swap; free content via slots.
+- [ ] Layers named; building blocks prefixed `_`.
+- [ ] Description written; checked in `Cream / Plum` and `Plum / Cream`.
 
 ## Publishing
 
@@ -228,6 +341,8 @@ Design at least Desktop and Mobile.
 
 1. Start from the Forte Advice library: run `search_design_system` for
    components, variables and styles before creating anything.
+   Insert instances of what you find; never redraw a library component as
+   frames.
 2. Bind fills, strokes, radius and spacing to the variables above with
    `setBoundVariable` — never write a hex value or an unbound number.
 3. Apply text styles, don't set `fontName`/`fontSize` directly; load `Geist`

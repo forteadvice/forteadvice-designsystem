@@ -58,7 +58,7 @@ reading a Figma design into code. In short:
 2. **Five modes** on the `Theme` collection, named as `colors.modes[*].label` in `tokens.json`. Set the mode on the frame; never recolour by hand.
 3. **Geist / Geist Mono** via the text styles. Never Inter, never Aptos.
 4. **4-point grid:** every size, gap, padding and line height is a multiple of 4.
-5. **Search the library first** (`search_design_system`) and reuse its components; component properties are named like React props, never `Property 1`.
+5. **Components, not frames.** Search the library first (`search_design_system`) and insert instances; never rebuild or copy-paste UI as plain frames, never detach. Build components with auto layout; variants for state/size, instance swap for icons, slots for free content; properties named like React props, never `Property 1`.
 6. **Never create variables or text styles by hand.** `npm run build` generates them into `dist/figma/`; apply them with `dist/figma/sync-mcp.js` via `use_figma` (additive, never deletes). Test with `npm run test:figma`.
 7. The existing Figma library does not yet carry Forte values — see "Status of the existing Figma library" in figma.md.
 
