@@ -3,8 +3,8 @@
 
 export declare const meta: {
   readonly "name": "Forte Advice Design System";
-  readonly "version": "0.9.0";
-  readonly "updated": "2026-12-16";
+  readonly "version": "0.10.0";
+  readonly "updated": "2026-12-21";
 };
 
 export declare const typography: {

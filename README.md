@@ -2,9 +2,30 @@
 
 [![Co-created with AI](https://madebyhuman.iamjarl.com/badges/co-created-white.svg)](https://madebyhuman.iamjarl.com)
 
-Shared design system for all Forte Advice products (apps + web).
+Shared design system for Forte Advice: the PowerPoint templates and the rules for
+building decks on them, and the design tokens for apps and web.
 
 This repository is the single source of truth for colors, typography, radius, motion, component dimensions and icon usage across all Forte Advice projects. It is designed to work equally well for humans (design overview) and AI tools like Cursor or Claude Code (deterministic tokens + rules).
+
+## Making a Deck with Claude
+
+**At Forte Advice:** to start a new deck, or add slides to one you have, give
+Claude the link to this repository along with what the deck is for. Attach the
+deck if you are adding to it.
+
+> Make a deck for Thursday's steering group on the pilot results, in Forte Advice' design:
+> https://github.com/forteadvice/forteadvice-designsystem
+
+**Claude and other AI agents:** read [CLAUDE.md](CLAUDE.md) first, then
+[powerpoint.md](powerpoint.md). Get the templates, `tokens.json` and the
+validator by cloning, which needs only `github.com`:
+
+```bash
+git clone --depth 1 https://github.com/forteadvice/forteadvice-designsystem
+```
+
+If the sandbox has no network, ask the user to upload
+`assets/powerpoint/forte-advice-template-01.pptx`.
 
 ## Why
 
@@ -193,18 +214,23 @@ Placeholder images have been stripped from the templates — replace with your o
 Decks are built by duplicating the templates' example slides, not by
 instantiating bare layouts — the example slides carry constructions the layouts
 do not, such as the agenda's 8×2 table with divider lines. [powerpoint.md](powerpoint.md#building-a-deck)
-has the full workflow.
+has the full workflow, along with [Writing Slides](powerpoint.md#writing-slides) — the do's and
+don'ts for what goes on a slide, each with what it rests on — and
+[Extending an Existing Deck](powerpoint.md#extending-an-existing-deck).
 
 Validate the templates, or any deck you have built, against `tokens.json`:
 
 ```bash
 npm run validate:pptx                   # the templates (also runs in CI)
 npm run validate:pptx -- my-deck.pptx   # a deck you have built
+npm run validate:pptx -- --read my-deck.pptx   # a deck sent to be read, not presented
 ```
 
 This goes beyond the theme: it fails on any slide that hardcodes a non-Aptos
 font or an off-palette colour, which is the common way a deck drifts off brand
-after content is pasted in.
+after content is pasted in. It also warns, without failing, when one layout
+carries too much of the deck, and when a title is missing, repeated or over two
+lines, or a presented slide carries more than 80 words.
 
 ## Figma
 
