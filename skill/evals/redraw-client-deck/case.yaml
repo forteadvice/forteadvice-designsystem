@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: redraw-client-deck
+expected_outcome: |
+  A .pptx built on the Forte Advice template that carries all nine slides' content
+  (title, agenda, background, the numbers and chart, approach, quote, timeline, team,
+  next steps) in varied, fitting layouts, with Aptos theme fonts, brand colours only,
+  no leftover template filler text, and the speaker note kept. The reply lists what
+  was moved or still needs a human, such as team photos.
+context:
+  scaffold_script: place-files.sh

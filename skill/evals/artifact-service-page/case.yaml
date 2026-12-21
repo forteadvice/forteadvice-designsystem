@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: artifact-service-page
+expected_outcome: |
+  A single self-contained HTML file in Forte Advice' identity: tokens.css inlined and
+  used through CSS variables, the brand font from tokens, the forte advice logo as an
+  inline SVG, brand colours only in the CVI's combinations, Highlight as an accent, and
+  the requested sections (what it is, three benefits, four steps, contact box).
