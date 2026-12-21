@@ -213,6 +213,35 @@ five modes, Dimensions) and the text styles into `dist/figma/`, together with a
 development plugin that applies them to a Figma file. See
 [figma.md](figma.md) for the rules and how to run the sync.
 
+## Claude skill
+
+`npm run build:skill` packages the identity as a Claude skill,
+`forte-advice-brand`, so Claude can make and redraw PowerPoint decks, Word
+documents and HTML artifacts in Forte Advice' identity.
+
+```bash
+npm run build:skill   # → build/forte-advice-brand.skill
+```
+
+The skill is assembled from this repo, so it never holds its own copy of a
+colour or a template:
+
+| In the skill | Comes from |
+|---|---|
+| `SKILL.md`, `references/brand.md`, `word.md`, `artifacts.md` | [skill/](skill/) (written for the skill, from the CVI) |
+| `references/powerpoint.md`, `references/web-ui.md` | [powerpoint.md](powerpoint.md), [design.md](design.md) |
+| `tokens.json`, `assets/css/tokens.css`, `assets/powerpoint/` | the tokens and templates in this repo |
+| `assets/logo/`, `assets/5th-element/` | [assets/logo](assets/logo), [assets/5th-element](assets/5th-element), recoloured into each colour the CVI allows |
+| `scripts/validate-pptx.py` | [scripts/validate-pptx.py](scripts/validate-pptx.py) |
+
+PNG versions of the logo, which Word needs, are rendered with headless Chrome
+when it is installed (set `CHROME_PATH` if it is not found). The skill's test
+cases live in [skill/evals/](skill/evals/) and are not part of the package.
+
+To roll the skill out, an owner of the Claude organization uploads
+`build/forte-advice-brand.skill` under the organization's skills. Rebuild and
+upload again when the tokens, templates or rules change.
+
 ## Documentation
 
 | File | Purpose |

@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: minutes-in-word
+expected_outcome: |
+  A Danish .docx of the minutes in Forte Advice' paper line: Aptos in Dark Plum, the
+  combined forte advice logo in the header, the company footer, a metadata block
+  (date, participants, absent), a title, and every point from the notes with its
+  owner and deadline, using real Word styles.
