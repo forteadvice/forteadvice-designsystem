@@ -40,7 +40,75 @@ when one layout or the FOCUS family carries too much of the deck. The thresholds
 live in `powerpoint.composition` in `tokens.json` and are editorial defaults —
 warnings, never errors, because composing a deck is a judgement call.
 
+## Writing Slides
+
+Composing picks the layouts; this is about the words that go on them. The rules
+are not equally strong, so each one says what it rests on: **research**, an
+**accessibility standard**, **practice** (convention among people who make
+slides for a living), or a **house rule** (Forte Advice' own choice, which the
+brand owner can change).
+
+**First, ask whether the deck is presented or read.** A deck shown behind a
+speaker and a deck sent to be read — a proposal, a status report — are different
+documents. With no presenter to carry the explanation, a read deck has to carry
+more text; Duarte calls these "slidedocs". Ask, or tell from the request, before
+you write. Rules 4 and 11 are for presented decks; the rest hold for both.
+Validate a read deck with `--read`. *(Practice.)*
+
+| # | Rule | Rests on |
+|---|---|---|
+| 1 | **One message per slide.** If you need "and" to say what a slide is about, it is two slides. | Practice: Duarte's Glance Test (the audience gets the point in about three seconds), and consulting practice. The CVI's "less, but bigger impact" says the same, as does "a FOCUS slide is one beat" above. |
+| 2 | **The title states the point, not the topic:** "Waiting times fell 30 %", not "Results". Read in order, the titles alone tell the story. | Research, but thin: sentence headlines improved comprehension and recall in Alley's studies (79 % vs 69 % correct answers in 2006; Garner & Alley 2013), nearly all from one group and not independently replicated. His critic Farkas still finds the case for sentence titles good. |
+| 3 | **Keep the title to two lines:** about 40 characters in a `TEXT:` layout and 45 on a full-width `TITLE:` slide; the narrow title columns of `TITLE: … + image` and most `FOCUS:` layouts hold 20–25. The validator works it out per layout. Not for `QUOTE:`, `BREAKER:` and `CHAPTER:` slides, whose title box holds a quotation or statement in display type. | House rule. The templates are drawn for it — `TITLE: Plum`'s prompt reads "Enter two-line headline here" — and it is often attributed to Alley, but we could not find it in his own material. |
+| 4 | **Show the evidence, say the explanation.** The chart, image or number goes on the slide; the sentences are spoken. Keywords on the slide are fine. | Research: Mayer's redundancy principle. In Yue, Bjork & Bjork (2013), on-screen text identical to the narration hurt learning and slightly condensed text helped — while the audience preferred the identical text, so "people like it" is no argument. Text does help where there are no graphics, where people read at their own pace, and for unfamiliar terms: hence read decks. |
+| 5 | **Don't overcorrect.** Brief, well-phrased bullets are fine, and not every slide needs an image. | Research: Farkas' critique of Alley. |
+| 6 | **A chart makes one point, and its title says it.** Pick out the series that matters in Highlight and keep the rest calm; label series directly instead of with a legend; use light gridlines or none. | Practice (e.g. PolicyViz). Highlight as the one accent follows the Highlight rule under [Rules](#rules). |
+| 7 | **Every slide has its own descriptive title.** Screen readers list slides by title and navigate by them; two slides called "Agenda" become "Agenda (1/2)" and "Agenda (2/2)". | Accessibility standard (Microsoft's guidance for accessible PowerPoint). |
+| 8 | **Give images and charts alt text** of a sentence or two, and check the reading order. | Accessibility standard (Microsoft). |
+| 9 | **Colour is never the only carrier of meaning**, and contrast is at least 4.5:1 for body text, 3:1 for large text. | Accessibility standard (Microsoft, WCAG). The theme is validated against `tokens.json`; a pairing you choose on a slide is yours to check. |
+| 10 | **Never shrink text to fit more in.** Cut it, or split the slide. | Practice. It is also how a slide stays readable: Microsoft recommends 18 pt or more. |
+| 11 | **About 80 words at most on a presented slide.** | House rule. Word caps such as 6×6 are folklore; no number has research behind it, this one included. The templates' example slides have a median of 18 words. |
+
+Two places where the templates themselves pull against these rules. Leave the
+template alone in both — it is the brand's — and work around it:
+
+- `TEXT: Two columns`, `TEXT: Image left` and `TEXT: Image right` inherit the
+  master's 13 pt body text, below Microsoft's 18 pt. Keep their text short
+  enough that it would read at that size from the back of the room.
+- `IMAGE:`, `TEAM:` and `BLANK:` layouts, and a few `FOCUS:` and `TEXT:` ones,
+  have no title placeholder, so rule 7 cannot be met on them with a placeholder.
+  The validator lists them rather than warning.
+
+`npm run validate:pptx -- your-deck.pptx` warns on rules 3, 7 and 11 (check 9
+under [Validation](#validation)). The thresholds live in `powerpoint.writing` in
+`tokens.json` and are house rules: warnings, never errors.
+
+Sources: [Duarte, the Glance Test](https://www.duarte.com/resources/guides-tools/the-glance-test/) ·
+[Duarte, Slidedocs](https://www.duarte.com/resources/guides-tools/slidedocs/) ·
+[Alley's research summary](https://writing.engr.psu.edu/research.html) ·
+[Farkas' assessment of Alley](https://faculty.washington.edu/farkas/dfpubs/Farkas-Assessment%20Of%20Alleys%20Slide%20Design.pdf) ·
+[Yue, Bjork & Bjork 2013](https://sites.lifesci.ucla.edu/psych-bjorklab/wp-content/uploads/sites/13/2016/07/YueBjorkBjork2013_redundancy.pdf) ·
+[Microsoft, accessible PowerPoint](https://support.microsoft.com/en-us/office/make-your-powerpoint-presentations-accessible-to-people-with-disabilities-6f7772b2-2f33-4bd2-8ca7-dae3b2b3ef25) ·
+[PolicyViz, presenting data](https://policyviz.com/2016/07/21/strategies-presenting-data-graphs/)
+
 ## Building a Deck
+
+**Only have the GitHub link?** Clone the repository first — it gives you the
+templates, `tokens.json` and the validator in the layout the commands below
+expect:
+
+```bash
+git clone --depth 1 https://github.com/forteadvice/forteadvice-designsystem
+cd forteadvice-designsystem
+```
+
+Cloning needs only `github.com`, which claude.ai's default code-execution
+network setting ("package managers only") allows; `raw.githubusercontent.com` is
+not on that list, so a direct download of a template may fail where the clone
+works. If the sandbox has no network at all — the default on Enterprise plans —
+ask the user to upload `forte-advice-template-01.pptx`, and say why. Without npm,
+validate with `python3 scripts/validate-pptx.py deck.pptx`: it needs Python 3 and
+nothing else.
 
 Rule 2 asks you to duplicate example slides, and **python-pptx cannot do that** —
 its `Slides` collection exposes only `add_slide`, with no duplicate and no
@@ -75,6 +143,43 @@ Other things worth knowing before you start:
 - `clean.py` needs `defusedxml` installed, and it is not optional housekeeping: on a 4-slide deck it drops the file from 2.8 MB to ~228 KB by removing the other 78 example slides' media and embeddings.
 - A duplicated slide still *references* its source's chart and embedded-object parts rather than cloning them, so editing one copy's chart changes the other's.
 - Zip from inside `unpacked/`, and `rm` the old archive first — otherwise deleted parts survive in the rebuilt file.
+
+## Extending an Existing Deck
+
+"Add three slides to our proposal" starts from the user's file, not from a fresh
+copy of the template. Ask for the file if it is not attached.
+
+1. **Check that it is built on a Forte Advice template.** Its layouts carry the
+   names in the index below:
+
+   ```bash
+   unzip -p deck.pptx 'ppt/slideLayouts/*.xml' | grep -o '<p:cSld name="[^"]*"' | sort -u
+   ```
+
+   If they do not — a client's deck, an older Forte deck — this is a redraw, not
+   an extension: build a new deck from the template as above and move the
+   content over, keeping the wording, numbers, images, charts and speaker notes.
+   Say what you could not place.
+2. **Work in their file.** Unpack it, and do all structural work before editing
+   text, as above.
+3. **Find slides by position, not by filename.** Once a deck has been edited in
+   PowerPoint, `slideN.xml` no longer means position N, and the example-slide
+   index does not apply to it. Read the order from `<p:sldIdLst>` in
+   `ppt/presentation.xml` and `ppt/_rels/presentation.xml.rels`, and each
+   slide's layout from its own `.rels`.
+4. **A layout the deck already uses:** duplicate one of its slides with
+   `add_slide.py` and replace the text, including the text outside
+   placeholders.
+5. **A layout the deck does not use yet:** the layout is still in the file —
+   `clean.py` keeps all 65 — but its example slide is not, and `add_slide.py`
+   cannot copy a slide in from another file. Creating from the bare layout gives
+   an empty slide without placeholders. So build those slides as a separate deck
+   from the template, and ask the user to paste them into theirs in PowerPoint,
+   where both files share the same master and the slides land unchanged. Say so
+   plainly; don't copy slide parts between packages by hand.
+6. **Leave the rest alone.** Don't restyle or rewrite slides you were not asked
+   to touch. The validator reports on the whole deck, so mention warnings on
+   slides you did not touch and leave the decision to the user.
 
 ## Theme Colors
 
@@ -384,6 +489,7 @@ _Auto-generated by `scripts/gen-pptx-layouts.py` — do not edit by hand._
 ```bash
 npm run validate:pptx                   # the templates in tokens.powerpoint.templates
 npm run validate:pptx -- my-deck.pptx   # any deck you have built
+npm run validate:pptx -- --read my-deck.pptx   # a deck sent to be read: no word count
 ```
 
 Both modes check, against `tokens.json`:
@@ -398,6 +504,7 @@ Both modes check, against `tokens.json`:
 | 6 | Slide position == `slideN.xml` *(templates only)* | the index above |
 | 7 | No slide still carries the template's filler text *(decks only)* | — |
 | 8 | Layout distribution, warning when one layout or FOCUS dominates *(decks only)* | Composing a Deck |
+| 9 | Slide copy, warning on a missing or repeated title, a title over two lines and a slide over 80 words *(decks only)* | Writing Slides |
 
 Checks 4 and 5 are what make this useful on a deck rather than only on the
 templates: the theme can be perfect while a pasted-in slide carries Calibri and
@@ -420,6 +527,16 @@ themselves skip this check, since being filler is what makes them templates.
 Only `a:latin` is checked for fonts. `a:ea` and `a:cs` are the East Asian and
 complex-script fallbacks, which PowerPoint fills in by itself and which do not
 set the font a reader sees.
+
+Check 9 estimates a title's lines without font metrics: it wraps the title in
+the box the slide actually uses, at the slide's font size and an average
+character width measured from Aptos (0.42 em), which is right to within a word
+or so. It skips titles under 28 pt, which read as labels, and the `QUOTE:`,
+`BREAKER:` and `CHAPTER:` layouts, whose title box holds a statement rather than
+a headline. Slides on layouts with no title placeholder are listed, not
+warned about. The word count leaves out footer, date and slide number, and
+`--read` turns it off. The limits are `maxTitleLines` and `maxWordsPerSlide` in
+`powerpoint.writing`.
 
 Runs in CI on every push that touches `tokens.json`, `scripts/` or `assets/powerpoint/`.
 

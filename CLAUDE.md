@@ -2,11 +2,23 @@
 
 You are working on a project that uses the Forte Advice design system. Follow these rules precisely.
 
-**Most work here is building PowerPoint decks.** If that is the task, start at
-[PowerPoint](#powerpoint) below and read [powerpoint.md](powerpoint.md) — it has
-the 65 layout names, the example-slide index and every layout's placeholders.
+**Most work here is building PowerPoint decks** — new ones, or slides added to
+an existing one. If that is the task, start at [PowerPoint](#powerpoint) below
+and read [powerpoint.md](powerpoint.md) — it has the 65 layout names, the
+example-slide index and every layout's placeholders.
 Skip to [Web and app products](#web-and-app-products) only for digital UI, and
 to [Figma](#figma) when designing in Figma.
+
+**Only have the link to this repository?** Clone it before anything else — it
+needs only `github.com`, which claude.ai's default sandbox network allows, where
+a download from `raw.githubusercontent.com` may be blocked:
+
+```bash
+git clone --depth 1 https://github.com/forteadvice/forteadvice-designsystem
+```
+
+If the sandbox has no network at all, ask the user to upload
+`assets/powerpoint/forte-advice-template-01.pptx`, and say why.
 
 In every case: **all design decisions live in `tokens.json`. Never invent colors, fonts, or spacing.**
 
@@ -21,7 +33,8 @@ In every case: **all design decisions live in `tokens.json`. Never invent colors
 5. **Fonts: Aptos Display (headings) / Aptos (body).** Never Geist in PowerPoint. Leave runs on the theme font (`+mn-lt` / `+mj-lt`) rather than naming a font.
 6. **Colors: theme slots only.** The slot→token mapping lives in `powerpoint.theme` in `tokens.json`. Never hardcode hex outside that palette.
 7. **Vary the layouts.** Draw across the categories — title, agenda, text, image, quote, breaker, focus — the way a hand-built deck does. A FOCUS layout is one beat, not the default for any list: five bullet points is not in itself a reason to reach for `FOCUS x 5: Numbers`. See "Composing a Deck" in powerpoint.md.
-8. **Validate before you hand it over:** `npm run validate:pptx -- your-deck.pptx`.
+8. **Write for the slide.** First ask whether the deck is presented or sent to be read: a read deck carries more text. Then: one message per slide; a title that states the point in at most two lines (about 40 characters in a `TEXT:` layout); the evidence on the slide and the explanation spoken; about 80 words at most on a presented slide; every slide its own title; never shrink text to fit. "Writing Slides" in powerpoint.md has each rule and what it rests on — several are house rules, not findings.
+9. **Validate before you hand it over:** `npm run validate:pptx -- your-deck.pptx`, with `--read` before the file for a deck sent to be read. Without npm: `python3 scripts/validate-pptx.py your-deck.pptx`. Warnings are judgement calls to weigh and report; errors must be fixed.
 
 ### Building a deck
 
@@ -48,6 +61,17 @@ npm run validate:pptx -- deck.pptx
 - **Slide position == `slideN.xml`** in both templates, so the example-slide index in powerpoint.md can be used directly as filenames. `validate-pptx.py` asserts this, because a round-trip through PowerPoint can renumber the parts.
 - `clean.py` needs `defusedxml`. It matters: it takes a 4-slide deck from 2.8 MB down to ~228 KB by removing the 78 example slides' media.
 - Example photos in the templates are stripped to 1×1 placeholders — replace them with real visuals. The `forte`/`advice` wordmarks and "5th element" graphics are intact in the masters and render automatically.
+
+### Extending an existing deck
+
+Work in the user's file, not a fresh copy of the template. "Extending an
+Existing Deck" in powerpoint.md has the steps; in short:
+
+- **Check it is on a Forte Advice template** — its layouts carry the names in powerpoint.md. If not, it is a redraw: build a new deck and move the content over unchanged.
+- **Find slides by position**, from `<p:sldIdLst>`: in an edited deck `slideN.xml` is not position N.
+- **A layout the deck already uses:** duplicate one of its slides with `add_slide.py`.
+- **A layout it does not use yet:** build those slides as a separate deck from the template and ask the user to paste them in. No script copies a slide between files, and a slide from the bare layout comes out empty.
+- **Leave the slides you were not asked to touch alone**, and report warnings on them instead of fixing them.
 
 ## Figma
 

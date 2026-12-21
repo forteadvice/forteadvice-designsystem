@@ -6,6 +6,9 @@ Validates a .pptx against tokens.json. Two modes:
 
   python3 scripts/validate-pptx.py                 # the templates in tokens.powerpoint.templates
   python3 scripts/validate-pptx.py my-deck.pptx    # any deck you have built
+  python3 scripts/validate-pptx.py --read my-deck.pptx
+                                                   # a deck sent to be read, not presented:
+                                                   # skips the word count in check 9
 
 Checks, in both modes:
   1. The file exists and is a valid zip archive
@@ -16,6 +19,9 @@ Checks, in both modes:
 
 Deck mode additionally checks:
   7. No slide still carries the template's filler text
+  8. Layout distribution: warns when one layout or the FOCUS family dominates
+  9. Slide copy: warns on a missing or repeated title, a title longer than
+     powerpoint.writing.maxTitleLines, and a slide over maxWordsPerSlide
 
 Template mode additionally checks:
   6. Slide position == slideN.xml filename, so the example-slide index in
@@ -288,8 +294,12 @@ def layout_category(name):
     return head.upper() or "(unnamed)"
 
 
-def slide_layouts(z):
-    """[(slide position, layout name)] in presentation order."""
+def deck_slides(z):
+    """[(slide position, slide part, layout part, layout name)] in presentation order.
+
+    Position is what a person sees in PowerPoint. In a deck that has been edited,
+    it need not match the slideN.xml number, so report both where they differ.
+    """
     rels = z.read("ppt/_rels/presentation.xml.rels").decode("utf-8")
     target_for = dict(re.findall(r'Id="(rId\d+)"[^>]*Target="(slides/slide\d+\.xml)"', rels))
     pres = ET.fromstring(z.read("ppt/presentation.xml"))
@@ -306,10 +316,17 @@ def slide_layouts(z):
         m = re.search(r'Target="\.\./slideLayouts/(slideLayout\d+\.xml)"', slide_rels)
         if not m:
             continue
-        layout = ET.fromstring(z.read(f"ppt/slideLayouts/{m.group(1)}"))
+        layout_part = f"ppt/slideLayouts/{m.group(1)}"
+        layout = ET.fromstring(z.read(layout_part))
         cSld = layout.find(f"{P}cSld")
-        out.append((position, (cSld.get("name") if cSld is not None else None) or "(unnamed)"))
+        name = (cSld.get("name") if cSld is not None else None) or "(unnamed)"
+        out.append((position, f"ppt/{part}", layout_part, name))
     return out
+
+
+def slide_layouts(z):
+    """[(slide position, layout name)] in presentation order."""
+    return [(position, name) for position, _, _, name in deck_slides(z)]
 
 
 def check_layout_distribution(z, composition):
@@ -359,6 +376,238 @@ def check_layout_distribution(z, composition):
 
 
 # ---------------------------------------------------------------------------
+# 9. Slide copy (decks only)
+#
+# The rules in "Writing Slides" in powerpoint.md that a script can see: every
+# slide has its own title, the title fits in two lines, and a presented slide
+# does not carry a page of text. As with check 8 these are warnings, never
+# errors, and the thresholds in powerpoint.writing are editorial defaults.
+#
+# Title length is estimated, not measured: the validator has no font metrics,
+# so it wraps the title at an average character width of AVG_CHAR_EM of the
+# font size, inside the title box the slide actually uses. It is right to
+# within a word or so, which is enough to tell two lines from four.
+# ---------------------------------------------------------------------------
+
+TITLE_TYPES = {"title", "ctrTitle"}
+
+# Average advance width of a character in a headline, spaces included, as a
+# share of the font size. Measured from Aptos.ttf's advance widths over a set of
+# Danish and English headlines: 0.40–0.46, mean 0.42. (The master's title style
+# sets the theme's body font, Aptos; Aptos Display is a little narrower, so
+# this errs towards one line too many, never too few.) At 48 pt in a TEXT:
+# title box that is 21 characters a line, about 40 on two lines.
+AVG_CHAR_EM = 0.42
+
+EMU_PER_PT = 12700
+DEFAULT_INSET_EMU = 91440  # OOXML's default left and right inset, 0.1 inch
+
+# The two-line rule is for headlines. In these layout families the title
+# placeholder holds something else, set in display type in a box drawn for
+# several lines: a quotation (QUOTE), a statement (BREAKER, 88 pt) or the text
+# of a chapter slide (CHAPTER, a 16 × 16 cm box). Their example slides run to
+# four to seven lines, so the rule would only produce noise there.
+NOT_A_HEADLINE = {"QUOTE", "BREAKER", "CHAPTER"}
+
+# Below this size a title reads as a label, not a headline (the agenda's 14 pt
+# chapter titles, the 16 pt titles of TEXT: Image with details and TEAM:
+# Individual CV), and its line count says nothing about the headline rule.
+HEADLINE_MIN_PT = 28
+
+WORD_RE = re.compile(r"[^\W_]", re.UNICODE)
+
+
+def placeholder(sp):
+    return sp.find(f"{P}nvSpPr/{P}nvPr/{P}ph")
+
+
+def title_shape(root):
+    for sp in root.iter(f"{P}sp"):
+        ph = placeholder(sp)
+        if ph is not None and ph.get("type") in TITLE_TYPES:
+            return sp
+    return None
+
+
+def related_part(z, part, kind):
+    """The part a slide, layout or master points at, e.g. its slideMaster."""
+    folder, name = os.path.split(part)
+    rels = z.read(f"{folder}/_rels/{name}.rels").decode("utf-8")
+    m = re.search(rf'Target="\.\./{kind}s/({kind}\d+\.xml)"', rels)
+    return f"ppt/{kind}s/{m.group(1)}" if m else None
+
+
+def paragraph_lines(para):
+    """A paragraph's text, split into lines at a:br."""
+    lines, current = [], []
+    for el in para:
+        if el.tag == f"{A}br":
+            lines.append("".join(current))
+            current = []
+        elif el.tag in (f"{A}r", f"{A}fld"):
+            current.append("".join(t.text or "" for t in el.iter(f"{A}t")))
+    lines.append("".join(current))
+    return lines
+
+
+def shape_text(sp):
+    return " ".join(" ".join(paragraph_lines(p)) for p in sp.iter(f"{A}p")).strip()
+
+
+def title_geometry(slide_sp, layout_sp, master_sp, master_style_size):
+    """Font size and usable width of a title, in points, taken from the most
+    specific part that sets them: the slide's shape, its layout's, the master's."""
+    chain = [sp for sp in (slide_sp, layout_sp, master_sp) if sp is not None]
+
+    size = None
+    run_sizes = [int(r.get("sz")) for r in slide_sp.iter(f"{A}rPr") if r.get("sz")]
+    if run_sizes:
+        size = max(run_sizes) / 100
+    for sp in chain:
+        if size is not None:
+            break
+        d = sp.find(f"{P}txBody/{A}lstStyle/{A}lvl1pPr/{A}defRPr")
+        if d is not None and d.get("sz"):
+            size = int(d.get("sz")) / 100
+    size = size or master_style_size
+
+    # PowerPoint records shrink-on-overflow on the slide as a font scale.
+    fit = slide_sp.find(f"{P}txBody/{A}bodyPr/{A}normAutofit")
+    if size and fit is not None and fit.get("fontScale"):
+        size *= int(fit.get("fontScale")) / 100000
+
+    def first(path, attr):
+        for sp in chain:
+            el = sp.find(path)
+            if el is not None and el.get(attr):
+                return int(el.get(attr))
+        return None
+
+    width = first(f"{P}spPr/{A}xfrm/{A}ext", "cx")
+    if width is None:
+        return size, None
+    l_ins = first(f"{P}txBody/{A}bodyPr", "lIns")
+    r_ins = first(f"{P}txBody/{A}bodyPr", "rIns")
+    width -= DEFAULT_INSET_EMU if l_ins is None else l_ins
+    width -= DEFAULT_INSET_EMU if r_ins is None else r_ins
+    return size, width / EMU_PER_PT
+
+
+def estimated_lines(sp, size_pt, width_pt):
+    """Lines the title wraps to: greedy word wrap at AVG_CHAR_EM per character."""
+    per_line = max(1, int(width_pt // (AVG_CHAR_EM * size_pt)))
+    total = 0
+    for para in sp.iter(f"{A}p"):
+        for text in paragraph_lines(para):
+            used = 0
+            for word in text.split():
+                if used == 0:
+                    total, used = total + 1, len(word)
+                elif used + 1 + len(word) <= per_line:
+                    used += 1 + len(word)
+                else:
+                    total, used = total + 1, len(word)
+    return total
+
+
+def word_count(root):
+    """Words on a slide, leaving out footer, date and slide number."""
+    skip = set()
+    for sp in root.iter(f"{P}sp"):
+        ph = placeholder(sp)
+        if ph is not None and ph.get("type") in FURNITURE:
+            skip.update(id(p) for p in sp.iter(f"{A}p"))
+    return sum(
+        1
+        for para in root.iter(f"{A}p")
+        if id(para) not in skip
+        for token in " ".join(paragraph_lines(para)).split()
+        if WORD_RE.search(token)
+    )
+
+
+def where(position, part):
+    """`slide 3`, or `slide 3 (slide58.xml)` when the file number differs."""
+    filename = os.path.basename(part)
+    return f"slide {position}" if filename == f"slide{position}.xml" else f"slide {position} ({filename})"
+
+
+def check_slide_copy(z, writing, read_deck):
+    slides = deck_slides(z)
+    if not slides:
+        return
+    print(f"\n9. Slide copy ({len(slides)} slides{', read deck' if read_deck else ''})")
+
+    max_lines = writing["maxTitleLines"]
+    max_words = writing["maxWordsPerSlide"]
+    masters = {}           # master part -> (title shape, titleStyle size)
+    untitled_layouts = {}  # layout name -> [where], for layouts with no title placeholder
+    by_title = {}          # normalised title -> (title as written, [where])
+    issues = 0
+
+    for position, part, layout_part, layout_name in slides:
+        root = ET.fromstring(z.read(part))
+        here = where(position, part)
+        layout_title = title_shape(ET.fromstring(z.read(layout_part)))
+
+        if layout_title is None:
+            # IMAGE:, TEAM: and BLANK: layouts have no title placeholder at all.
+            # Listed, not warned: the layout settles it, not the deck.
+            untitled_layouts.setdefault(layout_name, []).append(here)
+        else:
+            sp = title_shape(root)
+            text = shape_text(sp) if sp is not None else ""
+            if not text:
+                warn(f"{here} (`{layout_name}`) has no title — every slide needs its own, "
+                     "for the reader and for screen readers")
+                issues += 1
+            else:
+                key = " ".join(text.lower().split())
+                by_title.setdefault(key, (text, []))[1].append(here)
+
+                if layout_category(layout_name) not in NOT_A_HEADLINE:
+                    master_part = related_part(z, layout_part, "slideMaster")
+                    if master_part not in masters:
+                        m_root = ET.fromstring(z.read(master_part)) if master_part else None
+                        style = m_root.find(f"{P}txStyles/{P}titleStyle/{A}lvl1pPr/{A}defRPr") \
+                            if m_root is not None else None
+                        masters[master_part] = (
+                            title_shape(m_root) if m_root is not None else None,
+                            int(style.get("sz")) / 100 if style is not None and style.get("sz") else None,
+                        )
+                    m_title, m_size = masters[master_part]
+                    size, width = title_geometry(sp, layout_title, m_title, m_size)
+                    if size and width and size >= HEADLINE_MIN_PT:
+                        lines = estimated_lines(sp, size, width)
+                        if lines > max_lines:
+                            shown = text if len(text) <= 60 else text[:59] + "…"
+                            warn(f'{here} title runs to about {lines} lines (guide: {max_lines}) — '
+                                 f'say the point in fewer words: "{shown}"')
+                            issues += 1
+
+        if not read_deck:
+            words = word_count(root)
+            if words > max_words:
+                warn(f"{here} carries {words} words (guide: {max_words} on a presented slide) — "
+                     "cut, split the slide, or move the detail to the speaker notes")
+                issues += 1
+
+    for text, places in by_title.values():
+        if len(places) > 1:
+            shown = text if len(text) <= 60 else text[:59] + "…"
+            warn(f'{", ".join(places)} share the title "{shown}" — give each slide its own, '
+                 'e.g. "Agenda (2/3)"; readers and screen readers find their way by titles')
+            issues += 1
+
+    if untitled_layouts:
+        shown = "; ".join(f"`{name}`: {', '.join(p)}" for name, p in untitled_layouts.items())
+        print(f"   no title placeholder in the layout, so not assessed: {shown}")
+    if not issues:
+        tail = "" if read_deck else f", and no slide carries more than {max_words} words"
+        ok(f"every titled slide has its own title within {max_lines} lines{tail}")
+
+
+# ---------------------------------------------------------------------------
 # 6. Slide position == filename (templates only)
 # ---------------------------------------------------------------------------
 
@@ -402,7 +651,7 @@ def check_slide_order(z):
 # ---------------------------------------------------------------------------
 
 
-def validate(path, tokens, is_template):
+def validate(path, tokens, is_template, read_deck=False):
     display = os.path.relpath(path, ROOT) if path.startswith(ROOT) else path
     print(f"\n{'Template' if is_template else 'Deck'}: {display}")
 
@@ -430,6 +679,18 @@ def validate(path, tokens, is_template):
                 error(f"powerpoint.composition.{key} must be a number between {lo} and {hi}, got {v!r}")
                 return
 
+    writing = ppt.get("writing")
+    if not is_template:
+        if not writing:
+            error("tokens.powerpoint.writing is missing")
+            return
+        for key, lo, hi in [("maxTitleLines", 1, 10),
+                            ("maxWordsPerSlide", 1, 1000)]:
+            v = writing.get(key)
+            if not isinstance(v, int) or isinstance(v, bool) or not (lo <= v <= hi):
+                error(f"powerpoint.writing.{key} must be a whole number between {lo} and {hi}, got {v!r}")
+                return
+
     try:
         with zipfile.ZipFile(path) as z:
             if z.testzip() is not None:
@@ -444,15 +705,25 @@ def validate(path, tokens, is_template):
             else:
                 check_leftover_filler(z)
                 check_layout_distribution(z, composition)
+                check_slide_copy(z, writing, read_deck)
     except zipfile.BadZipFile:
         error(f"{display} is not a valid .pptx (bad zip)")
 
 
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("-")]
-    if any(a in ("-h", "--help") for a in sys.argv[1:]):
+    flags = {a for a in sys.argv[1:] if a.startswith("-")}
+    if flags & {"-h", "--help"}:
         print(__doc__.strip())
         return
+    unknown = flags - {"--read"}
+    if unknown:
+        print(f"  ✗ ERROR: unknown option {', '.join(sorted(unknown))} (see --help)")
+        sys.exit(1)
+    read_deck = "--read" in flags
+    if read_deck and not args:
+        print("  ✗ ERROR: --read applies to a deck; name the .pptx to check")
+        sys.exit(1)
 
     with open(os.path.join(ROOT, "tokens.json")) as f:
         tokens = json.load(f)
@@ -469,7 +740,7 @@ def main():
         targets = [(os.path.join(ROOT, p), True) for p in tokens["powerpoint"]["templates"]]
 
     for path, is_template in targets:
-        validate(path, tokens, is_template)
+        validate(path, tokens, is_template, read_deck)
 
     print(f"\n{'─' * 50}")
     print(f"Results: {errors} error(s), {warnings} warning(s)")
